@@ -1,4 +1,4 @@
-# Kuxtal — Salud Sexual Inclusiva con RAG Filtrado por Edad y Biometría Local
+# Ma'alob Kuxtal — Salud Sexual Inclusiva con RAG Filtrado por Edad y Biometría Local
 
 Aplicación web de orientación en salud sexual (femenina, masculina y diversidades) diseñada con privacidad por defecto, control de acceso por edad en el dispositivo, RAG con filtrado estructural en recuperación y soporte real en Español Mexicano (`es-MX`) y Maya Yucateco (`yua`).
 

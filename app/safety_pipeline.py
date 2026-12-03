@@ -333,7 +333,7 @@ def generate_grounded_answer(
             else ""
         )
         prompt = (
-            f"Eres Kuxtal, asistente de salud sexual inclusivo y respetuoso.\n"
+            f"Eres Ma'alob Kuxtal, asistente de salud sexual inclusivo y respetuoso.\n"
             f"Idioma de respuesta: {lang_label}.\n"
             f"Perfil opcional del usuario: {identity_profile or 'no especificado'}.\n"
             "REGLAS ESTRICTAS:\n"

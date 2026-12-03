@@ -4,7 +4,7 @@ from __future__ import annotations
 
 UI_STRINGS: dict[str, dict[str, str]] = {
     "es-MX": {
-        "app_name": "Kuxtal",
+        "app_name": "Ma'alob Kuxtal",
         "app_tagline": "Salud sexual y reproductiva clara, inclusiva y segura",
         "discreet_title": "Notas de Biología · Cuaderno de Estudio",
         "quick_exit": "Salida rápida (ESC)",
@@ -31,7 +31,7 @@ UI_STRINGS: dict[str, dict[str, str]] = {
         ),
     },
     "yua": {
-        "app_name": "Kuxtal (Maaya T'aan)",
+        "app_name": "Ma'alob Kuxtal (Maaya T'aan)",
         "app_tagline": "Toj óolal ti'al wíinklil yéetel yaakunaj: sáasil, tsiikil yéetel kanáantaj",
         "discreet_title": "Ts'íibilo'ob Biología · Xook",
         "quick_exit": "Jóok'ol tu séebanil (ESC)",

@@ -1,4 +1,4 @@
-"""FastAPI application for Kuxtal: Privacy-preserving biometric age-gated RAG for sexual health."""
+"""FastAPI application for Ma'alob Kuxtal: Privacy-preserving biometric age-gated RAG for sexual health."""
 
 from __future__ import annotations
 
@@ -89,7 +89,7 @@ class CreatorVerifyRequest(BaseModel):
 
 def create_app(db_path: Path | None = None, pdf_dir: Path | None = None) -> FastAPI:
     app = FastAPI(
-        title="Kuxtal — Salud Sexual Inclusiva con RAG y Biometría Local",
+        title="Ma'alob Kuxtal — Salud Sexual Inclusiva con RAG y Biometría Local",
         version="1.0.0",
     )
 
@@ -146,7 +146,7 @@ def create_app(db_path: Path | None = None, pdf_dir: Path | None = None) -> Fast
 
     @app.get("/health")
     async def health() -> dict[str, str]:
-        return {"status": "ok", "app": "Kuxtal"}
+        return {"status": "ok", "app": "Ma'alob Kuxtal"}
 
     @app.get("/api/config")
     async def get_config() -> dict[str, Any]:

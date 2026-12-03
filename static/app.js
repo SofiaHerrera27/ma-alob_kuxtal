@@ -53,7 +53,7 @@ function applyLanguageAndDiscreetUI() {
     $("docTitle").textContent = `${dict.brandTitle} · ${dict.brandSub}`;
     $("brandTitle").textContent = dict.brandTitle;
     $("brandSub").textContent = dict.brandSub;
-    $("brandBadge").textContent = "K";
+    $("brandBadge").textContent = "MK";
     $("discreetBtn").textContent = dict.discreetOff;
   }
 
