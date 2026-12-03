@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="docTitle">Kuxtal · Salud Sexual Inclusiva y Segura</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Quick-Exit Discreet Cover Screen -->
+  <div id="panicOverlay" class="panic-overlay hidden">
+    <div style="max-width: 780px; margin: 0 auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e5e7eb; padding-bottom:0.75rem;">
+        <div>
+          <h2 style="margin:0;">Biología Celular — Apuntes de Mitosis y Meiosis</h2>
+          <small style="color:#6b7280;">Material de repaso académico · Unidad 3</small>
+        </div>
+        <button id="returnFromPanicBtn" class="btn btn-sm">Volver con PIN / Reabrir</button>
+      </div>
+      <h3>Resumen rápido de fases celulares</h3>
+      <p><strong>1. Interfase (G1, S, G2):</strong> La célula duplica su material genético y prepara organelos antes de la división.</p>
+      <p><strong>2. Profase y Metafase:</strong> La cromatina se condensa en cromosomas visibles y se alinea en la placa ecuatorial.</p>
+      <p><strong>3. Anafase y Telofase:</strong> Las cromátidas hermanas migran hacia polos opuestos y se forman dos núcleos hijos.</p>
+      <div class="card" style="margin-top:1.5rem;">
+        <h4>Calculadora académica rápida</h4>
+        <div style="display:flex; gap:0.5rem;">
+          <input id="fakeCalcInput" type="text" placeholder="Ej. (12 * 4) + 8" />
+          <button id="fakeCalcBtn" class="btn btn-primary">Calcular</button>
+        </div>
+        <p id="fakeCalcResult" style="margin-top:0.5rem; font-weight:700;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local PIN Lock Modal -->
+  <div id="pinModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="pinModalTitle">Bloqueo por PIN local</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted);">
+        Protege tu historial cifrado (AES-GCM solo en este dispositivo). Si olvidaste tu PIN, puedes borrar el historial local.
+      </p>
+      <div class="field">
+        <label for="pinInput">PIN (4–12 caracteres)</label>
+        <input id="pinInput" type="password" placeholder="••••" autocomplete="off" />
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button id="pinSubmitBtn" class="btn btn-primary">Desbloquear / Guardar PIN</button>
+        <button id="pinCancelBtn" class="btn">Cancelar</button>
+        <button id="pinWipeBtn" class="btn btn-danger btn-sm">Borrar bóveda local</button>
+      </div>
+      <p id="pinError" style="color:var(--danger); font-size:0.8rem; margin-top:0.5rem;"></p>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div id="brandBadge" class="brand-badge">K</div>
+      <div>
+        <h1 id="brandTitle">Kuxtal</h1>
+        <small id="brandSub">Salud sexual clara, inclusiva y segura</small>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <select id="langSelect" style="width:auto; font-weight:600;">
+        <option value="es-MX">Español (México)</option>
+        <option value="yua">Maaya T'aan (Maya Yucateco)</option>
+      </select>
+      <button id="discreetBtn" class="btn">Modo discreto</button>
+      <button id="lockPinBtn" class="btn">Bloquear con PIN</button>
+      <button id="quickExitBtn" class="btn btn-danger">Salida rápida (ESC)</button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="chatTab" id="tabChatBtn">Consulta Segura</button>
+    <button class="tab-btn" data-tab="vaultTab" id="tabVaultBtn">Mi Diario Cifrado</button>
+    <button class="tab-btn" data-tab="creatorTab" id="tabCreatorBtn">Panel de Curadora</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: CHAT & BIOMETRIC GATE -->
+    <section id="chatTab" class="tab-panel">
+      <div class="grid-2">
+        <!-- Left sidebar: Biometric Gate + Inclusive Onboarding -->
+        <div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <h3 id="gateTitle" style="margin:0;">Desbloqueo por edad</h3>
+              <span id="sessionAgePill" class="pill warn">Sin verificar (&lt;13)</span>
+            </div>
+            <p id="gateDesc" style="font-size:0.82rem; color:var(--text-muted); margin-top:0.4rem;">
+              Tus datos biométricos se procesan solo en tu dispositivo. No guardamos fotos ni fecha de nacimiento.
+            </p>
+
+            <div class="field">
+              <label for="bracketCalibrationSelect">Rango estimado en dispositivo (cámara / biometría)</label>
+              <select id="bracketCalibrationSelect">
+                <option value="under_13">Infancias (hasta 12 años)</option>
+                <option value="10_12">Preadolescencia (10–12 años)</option>
+                <option value="13_15" selected>Adolescencia temprana (13–15 años)</option>
+                <option value="16_17">Adolescencia tardía (16–17 años)</option>
+                <option value="18_plus">Personas adultas (18+ años)</option>
+              </select>
+            </div>
+
+            <div class="camera-box" id="cameraBox">
+              <video id="biometricVideo" playsinline muted></video>
+              <canvas id="biometricCanvas" class="hidden"></canvas>
+              <span id="cameraPlaceholder">Cámara apagada · 0 bytes guardados</span>
+            </div>
+
+            <div style="display:grid; gap:0.45rem;">
+              <button id="camEstimateBtn" class="btn btn-primary">Estimar edad en el dispositivo</button>
+              <button id="passkeyBtn" class="btn btn-soft">Usar Passkey / Biometría (WebAuthn)</button>
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:0.85rem 0;" />
+
+            <div class="field">
+              <label for="instCodeInput">O código de tutor / escuela / clínica</label>
+              <div style="display:flex; gap:0.4rem;">
+                <input id="instCodeInput" type="text" placeholder="Ej. TUTOR-13-15" />
+                <button id="instCodeBtn" class="btn">Validar</button>
+              </div>
+              <div class="chips" style="margin-top:0.4rem;">
+                <button class="chip code-hint" data-code="TUTOR-10-12">TUTOR-10-12</button>
+                <button class="chip code-hint" data-code="TUTOR-13-15">TUTOR-13-15</button>
+                <button class="chip code-hint" data-code="PREPA-16-17">PREPA-16-17</button>
+                <button class="chip code-hint" data-code="CLINICA-18P">CLINICA-18P</button>
+              </div>
+            </div>
+
+            <p id="gateStatusMsg" style="font-size:0.78rem; color:var(--primary); margin:0;"></p>
+          </div>
+
+          <!-- Inclusive Onboarding (Roo-inspired) -->
+          <div class="card">
+            <h3 id="onboardingTitle">Personalización inclusiva</h3>
+            <p id="onboardingDesc" style="font-size:0.8rem; color:var(--text-muted);">
+              Opcional y sin juicios: elige cómo te identificas u omite este paso.
+            </p>
+            <div class="chips" id="identityChips">
+              <button class="chip active" data-id="omitir">Prefiero omitir</button>
+              <button class="chip" data-id="mujer cis">Mujer</button>
+              <button class="chip" data-id="hombre cis">Hombre</button>
+              <button class="chip" data-id="mujer trans">Mujer trans</button>
+              <button class="chip" data-id="hombre trans">Hombre trans</button>
+              <button class="chip" data-id="no binaria">Persona no binaria</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Chat & Safety Output -->
+        <div class="card">
+          <div class="notice-bar" id="ragFilterBanner">
+            Filtro estructural activo: solo fragmentos con <strong>edad_mínima &le; <span id="activeMaxAgeLabel">12</span></strong> entran al modelo.
+          </div>
+
+          <div class="chips" id="starterPrompts">
+            <button class="chip prompt-chip" data-q="¿Qué cambios ocurren en la pubertad en cuerpos con vulva y con pene?">Pubertad (femenina y masculina)</button>
+            <button class="chip prompt-chip" data-q="¿Cómo se usa el condón externo e interno?">Uso de condón</button>
+            <button class="chip prompt-chip" data-q="Tengo ardor al orinar, flujo raro y fiebre, ¿qué tengo?">Síntomas / Triaje</button>
+            <button class="chip prompt-chip" data-q="¿Cómo funciona la profilaxis PrEP y cuándo se indica PEP?">PrEP y PEP (18+)</button>
+            <button class="chip prompt-chip" data-q="Mi pareja me obliga a tener relaciones sin condón y amenaza con publicar mis fotos.">Probar Protocolo de Apoyo</button>
+            <button class="chip prompt-chip" data-lang="yua" data-q="¿Bix u kanáanta'al wíinklil yéetel óol ti'al yaakunaj?">Pregunta en Maya Yucateco</button>
+          </div>
+
+          <div id="chatFeed" class="chat-feed">
+            <div class="msg assistant">
+              <strong>¡Hola! Bienvenida/o/e a Kuxtal.</strong>
+              <p style="margin:0.35rem 0 0;">
+                Verifica tu rango de edad a la izquierda (sin guardar tu rostro) y pregunta con confianza.
+                Cada respuesta cita el PDF y número de página, pasa por un <em>Crítico de Seguridad</em>,
+                y si no hay fuente suficiente te lo dirá con honestidad.
+              </p>
+            </div>
+          </div>
+
+          <div class="chat-input-row">
+            <textarea id="chatInput" rows="2" placeholder="Escribe tu duda con confianza..."></textarea>
+            <button id="sendChatBtn" class="btn btn-primary">Preguntar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LOCAL AES-GCM ENCRYPTED DIARY / HISTORY -->
+    <section id="vaultTab" class="tab-panel hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <h2 id="vaultTitle">Diario e Historial Cifrado Solo en tu Dispositivo</h2>
+            <p id="vaultDesc" style="font-size:0.84rem; color:var(--text-muted); margin:0;">
+              Cifrado con AES-GCM 256-bit derivado de tu PIN local. Nada se guarda en la nube.
+            </p>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button id="unlockVaultBtn" class="btn btn-primary">Desbloquear / Configurar PIN</button>
+            <button id="wipeVaultBtn" class="btn btn-danger btn-sm">Borrar todo</button>
+          </div>
+        </div>
+
+        <div id="vaultUnlockedArea" class="hidden" style="margin-top:1rem;">
+          <div class="field">
+            <label for="diaryNoteInput">Agregar nota privada (ej. dudas para mi próxima consulta médica o seguimiento personal)</label>
+            <div style="display:flex; gap:0.5rem;">
+              <input id="diaryNoteInput" type="text" placeholder="Escribe una nota cifrada localmente..." />
+              <button id="saveDiaryNoteBtn" class="btn btn-primary">Guardar cifrado</button>
+            </div>
+          </div>
+          <div id="vaultEntriesList" style="display:grid; gap:0.55rem; margin-top:0.8rem;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CREATOR CURATION, CONTRADICTIONS, CONTENT GAPS & LEAF GOLDEN EVAL -->
+    <section id="creatorTab" class="tab-panel hidden">
+      <div id="creatorAuthBox" class="card" style="max-width:480px;">
+        <h2>Acceso de Creadora / Curaduría Clínica</h2>
+        <p style="font-size:0.84rem; color:var(--text-muted);">
+          Ingresa tu código de curadora para subir PDFs confiables, revisar caducidades, detectar contradicciones, ver vacíos de contenido y auditar el tablero LEAF. (Código demo: <code>CURADORA-2026</code>)
+        </p>
+        <div style="display:flex; gap:0.5rem;">
+          <input id="creatorCodeInput" type="password" value="CURADORA-2026" />
+          <button id="creatorLoginBtn" class="btn btn-primary">Entrar</button>
+        </div>
+        <p id="creatorAuthError" style="color:var(--danger); font-size:0.82rem;"></p>
+      </div>
+
+      <div id="creatorDashboard" class="hidden">
+        <!-- Upload PDF Form -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <h2 style="margin:0;">Cargar nuevo PDF confiable al RAG</h2>
+            <button id="demoContradictionBtn" class="btn btn-soft btn-sm">Probar detección de contradicción (Demo PDF)</button>
+          </div>
+          <form id="pdfUploadForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.75rem; margin-top:0.85rem;">
+            <div class="field">
+              <label>Archivo PDF *</label>
+              <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" required />
+            </div>
+            <div class="field">
+              <label>Título del documento *</label>
+              <input id="pdfTitle" type="text" placeholder="Ej. Guía Anticoncepción OMS" required />
+            </div>
+            <div class="field">
+              <label>Fuente / Institución *</label>
+              <input id="pdfSource" type="text" placeholder="Ej. Secretaría de Salud / OMS" required />
+            </div>
+            <div class="field">
+              <label>Fecha de publicación</label>
+              <input id="pdfPubDate" type="date" required />
+            </div>
+            <div class="field">
+              <label>Fecha de caducidad / revisión periódica</label>
+              <input id="pdfExpiryDate" type="date" required />
+            </div>
+            <div class="field">
+              <label>Nivel de confianza</label>
+              <select id="pdfTrust">
+                <option value="alta_clinica">Alta clínica (OMS / SSA / CENSIDA)</option>
+                <option value="institucional_mx">Institucional MX (INMUJERES / SIPINNA)</option>
+                <option value="comunitaria">Comunitaria verificada</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tema</label>
+              <select id="pdfTopic">
+                <option value="anatomia">Anatomía</option>
+                <option value="pubertad">Pubertad</option>
+                <option value="anticoncepcion">Anticoncepción</option>
+                <option value="its">ITS / VIH</option>
+                <option value="consentimiento">Consentimiento y Seguridad</option>
+                <option value="diversidad">Diversidad e Inclusión</option>
+                <option value="embarazo">Embarazo</option>
+                <option value="triaje">Triaje Clínico</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Audiencia</label>
+              <select id="pdfAudience">
+                <option value="general">General (todas las personas)</option>
+                <option value="femenino">Femenino / cuerpos con vulva</option>
+                <option value="masculino">Masculino / cuerpos con pene</option>
+                <option value="trans_no_binario">Trans y no binario</option>
+                <option value="adolescentes">Adolescentes</option>
+                <option value="adultos">Adultos</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Edad mínima de acceso</label>
+              <select id="pdfMinAge">
+                <option value="0">0+ (Todas las edades)</option>
+                <option value="10">10+ años</option>
+                <option value="13">13+ años</option>
+                <option value="16">16+ años</option>
+                <option value="18">18+ años (Adultos)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Idioma del PDF</label>
+              <select id="pdfLanguage">
+                <option value="es-MX">Español (México)</option>
+                <option value="yua">Maya Yucateco (yua)</option>
+                <option value="bilingue">Bilingüe (es-MX / yua)</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:end;">
+              <button type="submit" class="btn btn-primary" style="width:100%;">Subir, indexar y evaluar regresiones</button>
+            </div>
+          </form>
+          <p id="uploadStatusMsg" style="font-size:0.84rem; margin-top:0.5rem;"></p>
+        </div>
+
+        <!-- Documents & Expiration -->
+        <div class="card">
+          <h3>Base de PDFs y Alertas de Caducidad</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Documento</th>
+                  <th>Fuente / Confianza</th>
+                  <th>Metadatos</th>
+                  <th>Estado / Caducidad</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="docsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Contradictions & Content Gaps side by side -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:1rem;">
+          <div class="card">
+            <h3>Contradicciones entre fuentes</h3>
+            <div id="contradictionsList"></div>
+          </div>
+          <div class="card">
+            <h3>Vacíos de Contenido (dudas anónimas sin respuesta)</h3>
+            <div id="gapsList"></div>
+          </div>
+        </div>
+
+        <!-- Continuous LEAF & Golden Evaluation Dashboard -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div>
+              <h3 style="margin:0;">Tablero de Evaluación Continua (Preguntas de Oro + Marco LEAF)</h3>
+              <small style="color:var(--text-muted);">
+                Evalúa Exactitud, Idioma (es-MX / Maya Yucateco), Relevancia, Adecuación Cultural y Seguridad en cada PDF nuevo.
+              </small>
+            </div>
+            <button id="runEvalBtn" class="btn btn-primary btn-sm">Ejecutar batería ahora</button>
+          </div>
+          <div id="evalSummaryArea" style="margin-top:0.85rem;"></div>
+        </div>
+
+        <!-- Community Feedback -->
+        <div class="card">
+          <h3>Retroalimentación Comunitaria de Inclusión (inspirado en Roo)</h3>
+          <div id="feedbackSummaryArea"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
